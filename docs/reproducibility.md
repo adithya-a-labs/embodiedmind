@@ -1,6 +1,6 @@
 # Reproduce the experiments
 
-The [quick start](../README.md#quick-start) covers the NVIDIA driver, locked Python environment and local Ollama setup. Use Bash on native Linux or Ubuntu under WSL2 for the runner scripts. The archived development environment used Python 3.12.16 and Ollama 0.40.16 on a GeForce RTX 5070 Ti Laptop GPU. Ollama serves the pinned [Qwen 2.5 3B Instruct configuration](../configs/models.yaml) at `127.0.0.1:11434` with Q4_K_M quantization and a 4096-token context.
+The [model-backed quick start](../README.md#model-backed-execution) covers the NVIDIA driver, locked Python environment and local Ollama setup. Use Bash on native Linux or Ubuntu under WSL2 for the runner scripts. The archived development environment used Python 3.12.16 and Ollama 0.40.16 on a GeForce RTX 5070 Ti Laptop GPU. Ollama serves the pinned [Qwen 2.5 3B Instruct configuration](../configs/models.yaml) at `127.0.0.1:11434` with Q4_K_M quantization and a 4096-token context.
 
 ## GPU troubleshooting
 
@@ -15,7 +15,7 @@ The Python dependencies are defined by [pyproject.toml](../pyproject.toml) and [
 
 ## Reproduce from saved artifacts
 
-Use `viewer` for offline replay and `report` to regenerate analysis in a separate directory. The B11 campaign has five checked-in source archives. Preserve their exact bytes by setting Git `core.autocrlf=false` before checkout. Automatic line-ending conversion invalidates the archive checksums.
+Use `viewer` for offline replay and `report` to regenerate analysis in a separate directory. The B11 campaign has five checked-in source archives. Disable Git line-ending conversion before checkout to preserve the archived checksums. The command below reads those five inputs and writes a new report to a temporary directory.
 
 ```bash
 stamp=20261116-181345
@@ -26,7 +26,7 @@ report_dir=$(mktemp -d)
   "outputs/b11-multiroom-80-$stamp" --output "$report_dir"
 ```
 
-The [combined report](../outputs/b11-combined-20261116-181345/report/report.md) links coverage, paired estimates and its artifact index. The [finalization log](../outputs/b11-combined-20261116-181345/finalize.log) records the coverage and checksum checks. The original B0–B3 raw archive remains under the local, Git-ignored `results/runs/` directory. With that bundle available, regenerate the report with:
+The [combined report](../outputs/b11-combined-20261116-181345/report/report.md) links coverage, paired estimates and its artifact index. The [finalization log](../outputs/b11-combined-20261116-181345/finalize.log) records the coverage and checksum checks. The [original B0–B3 report summary](../reports/technical_report.md), frozen protocol and success figure are public. The original raw archive is local under the Git-ignored `results/runs/` directory. If you have that bundle, regenerate the report with the following command.
 
 ```bash
 run=results/runs/embodiedmind-20261114-0428-ist
@@ -52,9 +52,9 @@ bash scripts/run_benchmarks.sh "$run"
 
 ### B11 follow-up
 
-The [B11 protocol](../experiments/manifests/b11-protocol.md) defines the five rosters, matched seeds and intervention schedules. Use the saved manifests to recover the exact source, config and lock hashes for each roster. The GoToShift mechanism archive records `7070c1df`. The remaining rosters record `9888e488`, which adds a plotting fallback and recovery behavior for packaging. The original `dirty` flags are part of the saved provenance. Use the [finalization log](../outputs/b11-combined-20261116-181345/finalize.log) to trace the recovery.
+The [B11 protocol](../experiments/manifests/b11-protocol.md) defines the five rosters, matched seeds and intervention schedules. Use the saved manifests to recover the exact source, config and lock hashes for each roster. The GoToShift mechanism archive records `7070c1df`. The remaining rosters record `9888e488`, which adds a plotting fallback and recovery behavior for packaging. All five manifests record `dirty: true`. The commit IDs identify source checkpoints. Exact reconstruction of the recorded working trees from those IDs remains unverified. Use the [finalization log](../outputs/b11-combined-20261116-181345/finalize.log) to trace the recovery.
 
-A fresh campaign at a chosen clean revision uses [run-b11.sh](../scripts/run-b11.sh), the configured loopback model and one inference slot. Choose a new timestamp for a fresh campaign. Reuse its timestamp and source revision to resume it.
+For a new execution at a chosen clean revision, use [run-b11.sh](../scripts/run-b11.sh), the configured loopback model and one inference slot. Choose a new timestamp for a fresh campaign. Reuse its timestamp and source revision to resume it.
 
 ```bash
 unset BABYAI_DONE_ACTIONS

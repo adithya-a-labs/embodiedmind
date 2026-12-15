@@ -20,7 +20,7 @@ Replay reconstructs observations and outcomes from saved actions and checks them
 
 ## Follow a live run
 
-Start the viewer with its default archive discovery. In another shell, run the [monitored smoke example](../README.md#quick-start) or resume an existing run with `--monitor`. **Live monitor** follows the active run automatically. Selecting a run pins it. **Follow active run** restores automatic selection. The runner continues when the browser closes.
+Start the viewer with its default archive discovery. In another shell, run the [monitored smoke example](../README.md#model-backed-execution) or resume an existing run with `--monitor`. **Live monitor** follows the active run automatically. Selecting a run pins it. **Follow active run** restores automatic selection. The runner continues when the browser closes.
 
 ## Explore in Sandbox
 
