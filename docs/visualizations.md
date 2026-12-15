@@ -18,7 +18,7 @@ The two mechanism rosters contribute **840 episodes**, with 30 seeds per schedul
 
 [![Forest plot of paired success differences with 95 percent bootstrap intervals](figures/paired-success.png)](figures/paired-success.png)
 
-Dots show the change in success for the first policy relative to the second. Lines show the archived 95% paired bootstrap intervals in percentage points. Blue marks the original B3–B1 held-out comparisons. Green marks selected B11 contrasts covering representation, revision, verification and model use. An interval with identical endpoints appears as a dot. [Original results](../reports/technical_report.md) · [B11 paired estimates](../outputs/b11-combined-20261116-181345/report/comparisons.csv)
+Dots show the change in success for the first policy relative to the second. Lines show the archived 95% paired bootstrap intervals in percentage points. Blue marks the original B3–B1 held-out comparisons. Green marks selected B11 contrasts covering representation, revision, verification and model use. An interval with identical endpoints appears as a dot. Each interval describes one registered contrast and its matched seeds. [Original results](../reports/technical_report.md) · [B11 paired estimates](../outputs/b11-combined-20261116-181345/report/comparisons.csv)
 
 ## Controller-only inference cost
 
@@ -30,7 +30,7 @@ Each panel shows the archived paired mean difference for B11 minus B11C, with a 
 
 [![Two evaluated routes on the same GoToShift relocation layout](figures/relocation-trajectories.png)](figures/relocation-trajectories.png)
 
-The two paths use evaluator positions from the same GoToShift seed. Turns and repeated visits overlap in this spatial view. The wall outline and original and relocated target markers come from archived evaluator state, which is kept separate from policy inputs. This is one example from the registered roster. [B11P replay](../outputs/b11-rq-shift-20261116-181345/episodes/e00-s11101-relocation-B11P-r0/replay.gif) · [B11R replay](../outputs/b11-rq-shift-20261116-181345/episodes/e00-s11101-relocation-B11R-r0/replay.gif)
+The two paths use evaluator positions from the same GoToShift seed. Turns and repeated visits overlap in this spatial view. The wall outline and original and relocated target markers come from archived evaluator state, which is kept separate from policy inputs. This is one example from the registered roster. The aggregate relocation contrast uses 30 matched seeds. The route plot shows where the agents went, while stale commitments are counted from the controller's logged routes after it re-observed the target's absence. [B11P replay](../outputs/b11-rq-shift-20261116-181345/episodes/e00-s11101-relocation-B11P-r0/replay.gif) · [B11R replay](../outputs/b11-rq-shift-20261116-181345/episodes/e00-s11101-relocation-B11R-r0/replay.gif)
 
 ## Development and feasibility runs
 

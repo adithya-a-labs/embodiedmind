@@ -15,7 +15,7 @@ In model-backed arms the runner assembles a prompt and sends it to loopback Olla
 | B2 | Structured episodic and spatial evidence with retrieval and no explicit contradiction revision. |
 | B3 | Structured memory with a belief ledger, contradiction updates, aging and working memory. |
 
-The original study shares the primitive action interface and inference settings. B0G and B3G are development controls with the same visible-obstacle guard applied to B0 and B3. [Original protocol](../experiments/manifests/frozen-protocol.md)
+The original study shares the primitive action interface and inference settings. B3 versus B2 changes contradiction handling, aging and working memory together. B0G and B3G are development controls with the same visible-obstacle guard applied to B0 and B3. [Original protocol](../experiments/manifests/frozen-protocol.md)
 
 ## Grounded planning and task memory
 
@@ -45,6 +45,6 @@ B6 uses the [versioned workflow library](../configs/workflows.json). Build a new
 
 Revising arms can retract a remembered target claim when the location is observed empty. Masked and unseen cells supply no evidence of absence. B11 revising arms disable evidence aging as a revision mechanism. Adaptive verification can check a hidden claim at least two decisions old using a side glance or a route of up to four actions. Fixed verification requires a facing pose within one planned action. Each policy can take up to four explicit verification actions. The evaluator records separately whether those actions bring the target location into view.
 
-B11 arms share an observation-grounded executor. Route geometry and live interaction preconditions are available to it across arms. Remembered semantic targets depend on the arm’s memory interface. B11C uses the same resolution path and skips per-decision model inference. The campaign runner still verifies the configured Ollama model when starting a roster.
+B11 arms share an observation-grounded executor. Route geometry and live interaction preconditions are available to it across arms. Remembered semantic targets depend on the arm’s memory interface. The B11T contrast therefore changes both the model’s history representation and the target facts accessible to the executor. B11C uses the same resolution path and skips per-decision model inference. The campaign runner still verifies the configured Ollama model when starting a roster.
 
 [Agent registry](../src/embodiedmind/agents/__init__.py) · [B11 implementation](../src/embodiedmind/agents/evidence_memory.py) · [Registered comparisons](../experiments/manifests/b11-protocol.md)

@@ -1,90 +1,95 @@
-<a name="embodiedmind"></a>
+# EmbodiedMind
 
-[![EmbodiedMind. Memory and belief revision in embodied agents, illustrated with the GoToShift routes of B11P and B11R.](docs/assets/readme-banner.png)](docs/visualizations.md#relocation-trajectory)
+[![EmbodiedMind banner showing the B11P and B11R routes on a matched GoToShift relocation episode](docs/assets/readme-banner.png)](docs/visualizations.md#relocation-trajectory)
 
-`Python 3.12` · `MiniGrid / BabyAI` · `Local Ollama inference` · `NVIDIA GPU`
+**Memory, World Representations and Adaptive Intelligence**
 
-**EmbodiedMind** studies how agents remember and revise beliefs when they see only part of their environment. Matched MiniGrid and BabyAI missions let us compare policies when observations are masked or a target moves out of sight.
+EmbodiedMind is an independent research project on how autonomous agents maintain and revise internal representations when they can observe only part of an environment. An agent may remember where it saw a key. If the key moves out of sight, the agent must decide when to trust that memory, when to check it and how to respond when new evidence contradicts it.
 
-[Results](#results) · [Visualizations](docs/visualizations.md) · [Experiment viewer](#experiment-viewer) · [Quick start](#quick-start) · [Documentation](docs/README.md)
+[Results](#results) · [Method](#architecture) · [Visualizations](docs/visualizations.md) · [Experiment viewer](#experiment-viewer) · [Reproducibility](#reproducibility) · [Research proposal](RESEARCH_PROPOSAL.md)
 
-*The banner traces B11P and B11R on GoToShift relocation seed 11101. Select it to see the full comparison and replays.*
+## Research questions
 
-## Tech stack
-
-| Role | Stack |
-| --- | --- |
-| Runtime | Python 3.12 and `uv` |
-| Simulation | Gymnasium, MiniGrid, and BabyAI |
-| Local inference | Ollama, frozen Qwen 2.5 3B Instruct (Q4_K_M), and NVIDIA GPU |
-| Analysis and figures | NumPy and Matplotlib |
-| Experiment viewer | Python HTTP server with HTML, CSS, and JavaScript |
+- When does structured memory improve success or action efficiency over a bounded observation history?
+- When a target moves, does explicit belief revision prevent the controller from following a route based on outdated observations?
+- Does adaptive verification change what the agent observes and how it acts?
+- When does a frozen language model improve decisions beyond those of a shared deterministic executor?
 
 ## Results
 
-### Original B0–B3 study
-
-The frozen study completed **240 static and 270 dynamic held-out episodes**, with 30 matched seeds per task or intervention. The original hypotheses concerned mission success, actions tied to contradicted evidence, the effects of information loss, and the cost of added memory structure.
-
-| Registered comparison | Held-out result |
-| --- | --- |
-| DoorKey mission success, B3 vs. B1 | **8/30 vs. 4/30**, paired +13.3 percentage points (95% bootstrap interval [0, +30.0]). Reactive B0 solved **17/30**. |
-| GoToObj Maze mission success, B3 vs. B1 | **5/30 each** with matching paired outcomes. |
-| Hidden relocation, explicitly cited stale actions, B3 vs. B2 | **3 vs. 0** citations across 720 executed steps per arm. Revising memory did not reduce cited stale actions in this comparison. |
-
-The stale-action measure captures explicit citations. The B3 vs. B2 contrast combines contradiction revision, aging and working memory. All 90 assigned relocations occurred. [Held-out report](reports/technical_report.md) · [Frozen protocol](experiments/manifests/frozen-protocol.md)
+The completed studies comprise **3,600 valid episodes**. The original frozen B0–B3 study contributed **240 static** and **270 dynamic** held-out episodes. The fresh-seed B11 follow-up contributed **3,090** episodes, with 10 matched seeds per broad benchmark case and 30 per mechanism case. Development and pilot episodes informed the design and are outside this total.
 
 ### B11 follow-up
 
-The fresh-seed campaign completed **3,090 valid episodes**, with 10 matched seeds per broad condition and 30 per mechanism condition. The broad roster compares complete policies. The mechanism rosters compare memory representations, revision, verification and model use under a shared executor.
-
-| Comparison | Observed result |
+| Comparison | Result |
 | --- | --- |
-| Revision under hidden relocation, B11R vs. B11P | **23/30 vs. 8/30** successes with fixed verification. Stale route commitments after re-observed absence fell from **543 to 0**. The B11T text-history arm solved **30/30** on the same roster. |
-| Observation dropout, B11P vs. B11T | **30/30 vs. 24/30** successes. The representation contrast includes how each arm supplies target facts to the controller. |
-| Adaptive vs. fixed verification | The revising arms matched executed action sequences in **150/150** pairs. Adaptive verification changed which actions were logged as explicit checks in dropout. |
-| Model-backed B11 vs. controller-only B11C | **150/150** paired executed action sequences matched. Both solved **125/150**. B11C issued zero model calls. This measures the model’s contribution relative to the fixed explore proposal on these tasks. |
-| Broad benchmark at 48 actions, B11 vs. B10 | Both solved **115/140**. B11 used **2.4% fewer total tokens**. MultiRoom also has a separate 80-action roster. |
+| **Revision under hidden relocation** | With fixed verification, B11R solved **23/30** GoToShift missions and passive B11P solved **8/30**. The paired difference was **+50 percentage points** (95% bootstrap interval [33.3, 66.7]). Logged stale route commitments after the agent re-observed the old location without the target fell from **543 to 0**. |
+| **Text-history baseline** | B11T solved **30/30** of those same relocation missions. On the stock GoToObj Maze roster, B11T, B11P and B11R each solved **13/30**. |
+| **Observation dropout** | B11P and B11R each solved **30/30**, and B11T solved **24/30**. The B11P–B11T difference was **+20 points** (95% interval [6.7, 36.7]). This compares the full memory interface, including how the executor receives target facts. |
+| **Adaptive vs. fixed verification** | Changing the verification rule left the executed actions identical in **150/150 revising pairs** and **90/90 passive GoToShift pairs**. In dropout, the adaptive rule increased logged verification actions. |
+| **Model-backed vs. controller-only** | B11 and B11C executed identical action sequences in **150/150 matched pairs** and each solved **125/150** missions. B11C used the same executor with a fixed explore proposal and made zero model calls. |
+| **Broad benchmark** | B11 and B10 each solved **115/140** missions at the 48-action cap. B11 used **2.4% fewer total tokens**. In the separate MultiRoom comparison, both went from **6/10** at 48 actions to **10/10** at 80 on the same layouts. |
 
-[![B11 benchmark heatmap with mission success counts by policy and case](docs/figures/b11-benchmark.png)](docs/visualizations.md#b11-broad-benchmark)
+The relocation contrast compares revising and passive memory through the same structured interface and executor. The text arm's performance shows how much that conclusion depends on the comparator. The controller-only result limits what can be attributed to model reasoning in these five mechanism cases.
 
-*Broad B11 benchmark. Each cell shows successes out of ten matched seeds. The gallery includes paired effects, mechanism results, inference cost, trajectories, and archive coverage.* [Research visualizations](docs/visualizations.md)
+[B11 protocol](experiments/manifests/b11-protocol.md) · [Combined report](outputs/b11-combined-20261116-181345/report/report.md) · [Paired estimates](outputs/b11-combined-20261116-181345/report/comparisons.csv)
 
-[B11 protocol](experiments/manifests/b11-protocol.md) · [Combined report](outputs/b11-combined-20261116-181345/report/report.md) · [Paired comparisons](outputs/b11-combined-20261116-181345/report/comparisons.csv)
+### Original B0–B3 study
+
+| Registered comparison | Result |
+| --- | --- |
+| DoorKey success, B3 vs. B1 | **8/30 vs. 4/30**, paired +13.3 points (95% bootstrap interval [0, 30.0]). The reactive B0 solved **17/30**. |
+| GoToObj Maze success, B3 vs. B1 | **5/30 each**, with identical paired outcomes (95% bootstrap interval [0, 0] points). |
+| Hidden relocation, cited stale actions, B3 vs. B2 | **3 vs. 0** citations over 720 executed steps per arm, +0.42 points (95% bootstrap interval [0, 1.0]). B3 combined contradiction revision, aging and working memory. |
+
+All 90 assigned relocations occurred. The original metric covers actions whose model output explicitly cited contradicted facts. The B11 metric measures logged controller commitments after re-observation. Each measures a different aspect of behavior.
+
+[Original held-out report](reports/technical_report.md) · [Frozen protocol](experiments/manifests/frozen-protocol.md)
 
 ## Architecture
 
-The policy sees the mission and a local symbolic observation. Memory variants use observable action outcomes and odometry to track evidence across decisions. The model can propose an action or, in later variants, a goal. B11C supplies a fixed explore proposal to the same executor. The controller can route, verify or interact using the observed map. The resulting observation starts the next decision. A separate evaluator records the full board and intervention events.
+The policy receives a mission and a local symbolic observation. Memory variants retain bounded text or maintain structured facts using observable action outcomes and odometry. A frozen Qwen 2.5 3B Instruct model can propose a primitive action or, in later variants, a goal. The executor can route, verify and interact using the observed map. B11C bypasses model inference and supplies a fixed explore proposal. A separate evaluator records the full board and intervention events for scoring and replay.
 
 ```mermaid
 flowchart TB
-    E["Seeded MiniGrid / BabyAI"] --> O["Partial symbolic observation"]
-    O --> M["Memory and belief state"]
-    O --> P["Observation and memory prompt"]
+    E["Seeded environment"] --> O["Partial symbolic observation"]
+    O --> M["Memory"]
+    O --> P["Proposal step"]
     M --> P
-    P --> L["Ollama inference · NVIDIA GPU"]
-    L --> R["Validate and resolve proposal"]
-    M -->|Grounded variants| R
-    R --> A["Primitive controller executes action"]
-    E -.-> V["Evaluator-only board and interventions"]
-    V -.-> T["Episode archive and metrics"]
+    P --> R["Proposal resolution"]
+    M -->|"Grounded variants"| R
+    R --> A["Primitive action"]
+    A --> E
+    E -.-> V["Evaluator-only state"]
+    V -.-> T["Episode archive"]
     A -.-> T
 ```
 
-| Research role | Variants |
+| Study stage | Variants |
 | --- | --- |
-| Original memory comparison | **B0** reactive, **B1** bounded text history, **B2** passive structured evidence, **B3** structured memory with explicit revision. |
-| Retrieval and grounded planning | **B4** subgoal retrieval, **B5** observed-map planning, **B6** trace-derived DoorKey routine, **B7** handwritten routine. |
-| Task memory and deterministic control | **B8** hallway cue, **B9** verified subgoals and interaction state, **B10** mission roles, exploration and preconditions. |
-| Mechanism controls | **B11** revising semantic memory and adaptive verification, with text, passive, fixed-verification and controller-only arms. |
+| Original memory comparison | B0 reactive, B1 bounded text history, B2 passive structured evidence, B3 structured memory with belief revision, aging and working memory. |
+| Development | B4–B10 add subgoal retrieval, observed-map planning, task routines, cue recall and interaction preconditions. |
+| B11 mechanism tests | Text, passive and revising memory arms, fixed and adaptive verification, and a controller-only ablation. |
 
 [Architecture and ablations](docs/architecture.md) · [Agent implementation](src/embodiedmind/agents)
+
+## Visualizations
+
+[![B11 benchmark heatmap with success counts by policy and case](docs/figures/b11-benchmark.png)](docs/visualizations.md#b11-broad-benchmark)
+
+*Each cell reports successful missions across ten matched seeds for one policy and case.*
+
+[Mechanism heatmap](docs/visualizations.md#b11-mechanism-rosters) · [Paired effects and intervals](docs/visualizations.md#paired-success-differences) · [Inference cost](docs/visualizations.md#controller-only-inference-cost) · [Relocation trajectories and replays](docs/visualizations.md#relocation-trajectory) · [Full gallery](docs/visualizations.md)
 
 ## Experimental environments
 
 The 11 stock tasks cover object search, mazes, doors and keys, hallway cue recall, object placement, room navigation, and moving obstacles. The custom **GoToShift** task isolates information loss and hidden target relocation by pairing layouts across no-change, dropout and relocation conditions.
 
-The stock examples use B11 on seed 11001. GoToShift shows B11R under hidden relocation on seed 11101. Each archived final evaluator frame links to the episode replay.
+The stock examples use B11 on seed 11001. GoToShift shows B11R under hidden relocation on seed 11101. Each final evaluator frame links to the archived replay.
+
+<details>
+<summary>Example trajectories across the 12 environments</summary>
+
 
 | GoToObjS6 | GoToObj Maze | GoToShift |
 | --- | --- | --- |
@@ -112,6 +117,8 @@ The stock examples use B11 on seed 11001. GoToShift shows B11R under hidden relo
 
 [GoToShift B11P replay](outputs/b11-rq-shift-20261116-181345/episodes/e00-s11101-relocation-B11P-r0/replay.gif) · [Paired relocation trajectories](docs/visualizations.md#relocation-trajectory)
 
+</details>
+
 ## Experiment viewer
 
 [![EmbodiedMind Replay comparing B11P and B11R on GoToShift seed 11101 with evaluator and agent views](docs/assets/viewer-replay.png)](docs/viewer.md)
@@ -122,15 +129,33 @@ The stock examples use B11 on seed 11001. GoToShift shows B11R under hidden relo
 
 [Viewer walkthrough](docs/viewer.md)
 
+## Limitations
+
+The environments provide clean symbolic observations, discrete actions and task-specific controllers. The results therefore apply to the adopted sensor, executor, model, task distributions and action budgets. Physical sensing, continuous dynamics and robot deployment remain open. Ten broad seeds per case give limited precision, and the mechanism intervals describe individual paired contrasts. The headline stale-commitment count covers controller routes with documented evidence and excludes verification actions. Uncited motives of free-form model actions are unobserved.
+
+## Future research
+
+The first extension is to compare explicit revision, a simple probabilistic tracker and an action-conditioned predictive representation on the same controlled tasks. This would test whether prediction improves change detection or planning when evidence is missing and whether any gain survives a strong executor and matched compute budget. A richer simulation can then test transfer under continuous dynamics and noisy observations. Neural operators would enter only if a task requires prediction over spatial fields or parameterized physical dynamics.
+
+[Proposed research roadmap](docs/research-directions.md)
+
+## Reproducibility
+
+**Inspect saved evidence.** The five B11 archives include matched rosters, per-attempt data, agent-visible observations, evaluator records and SHA-256 indexes. The local viewer can replay them offline. The original study's public summary and success figure are available here. Its full raw bundle resides in a local study directory and is required to regenerate the original report.
+
+**Repeat execution.** Use the locked Python environment and recorded model digest, settings, seeds, action budgets and intervention schedules. B11 manifests record source commits and dirty working trees. The archived evidence is available for independent analysis, while exact reconstruction of the original working trees from the commit IDs alone remains unverified.
+
+[Archive layout and reproduction commands](docs/reproducibility.md) · [Study status and evidence](STATUS.md)
+
 ## Quick start
 
-### NVIDIA GPU Setup
+### Model-backed execution
 
 The development system uses a **GeForce RTX 5070 Ti Laptop GPU with 12 GB VRAM**, Windows 11 and Ubuntu 22.04.5 LTS under WSL2. CUDA-backed inference runs in Ollama. Python handles environment simulation, policy orchestration and analysis.
 
 On native Linux, install a CUDA-capable NVIDIA driver compatible with your GPU and Ollama. On WSL2, install the NVIDIA driver on Windows and run Ollama inside Ubuntu with the host-provided CUDA interface. Run `nvidia-smi` in the Linux shell that will host Ollama. See the [Ollama hardware guide](https://docs.ollama.com/gpu), [NVIDIA WSL guide](https://docs.nvidia.com/cuda/wsl-user-guide/) and [GPU troubleshooting](docs/reproducibility.md#gpu-troubleshooting).
 
-**1. Install the locked Python environment** from the repository root in Ubuntu.
+**1. Install the locked Python environment** from the repository root in Linux or Ubuntu under WSL2.
 
 ```sh
 uv sync --locked --inexact
@@ -164,47 +189,24 @@ run="outputs/gpu-smoke-$(date +%Y%m%d-%H%M%S)"
 .venv/bin/embodiedmind status "$run"
 ```
 
-**4. Run lightweight tests and use saved evidence offline.** These commands work without Ollama or a GPU. `report` writes derived output to the path supplied.
+### Offline analysis and replay
+
+With the locked Python environment installed, the following commands use the saved archive without Ollama or a GPU. The report writes to a new temporary directory.
 
 ```sh
-.venv/bin/python -m pytest -q
-.venv/bin/embodiedmind smoke --env BabyAI-GoToObjS6-v1 --seed 42
+report_dir=$(mktemp -d)
 .venv/bin/embodiedmind report outputs/b11-rq-shift-20261116-181345 \
-  --output "${TMPDIR:-/tmp}/embodiedmind-shift-report"
+  --output "$report_dir"
 ```
 
-**5. Launch the viewer** and open [localhost:8765](http://127.0.0.1:8765).
+Launch the viewer and open [localhost:8765](http://127.0.0.1:8765).
 
 ```sh
 .venv/bin/embodiedmind viewer
 ```
 
-## Reproducibility
+## Related literature and citation
 
-**From saved artifacts.** Replay episodes or regenerate metrics and figures from the archived trajectories. The B11 archives include manifests, rosters, per-attempt data, evaluator records and SHA-256 indexes. The original study’s raw bundle remains in its local study directory.
+BabyAI and MiniGrid provide the grounded mission setting. Work on partially observable decision processes motivates the distinction between missing and contradictory evidence. ReAct and SayCan provide precedents for coupling model proposals to action. JEPA-style prediction and neural operators inform the proposed extensions. [Annotated references](RESEARCH_PROPOSAL.md#related-literature)
 
-**From model-backed execution.** Use the source revision and settings in the run manifest, the locked Python environment, matched seeds and intervention schedules, pinned model digest and one active inference slot. The original held-out runner also checks the calibrated runtime profile and full GPU residency.
-
-[Reproduction commands and archive layout](docs/reproducibility.md) · [Study status and evidence](STATUS.md)
-
-## Research status and open questions
-
-The original held-out study and the B11 follow-up are complete. Open questions include when revision generalizes beyond GoToShift, when active verification changes decisions, and which tasks benefit from model reasoning given a strong deterministic controller. The current evidence comes from discrete symbolic simulation. PyBullet and physical robotics are possible future extensions. [Research proposal](RESEARCH_PROPOSAL.md) · [Current status](STATUS.md)
-
-## References and citation
-
-- Chevalier-Boisvert et al. (2019), [BabyAI: A Platform to Study the Sample Efficiency of Grounded Language Learning](https://arxiv.org/abs/1810.08272).
-- Chevalier-Boisvert et al. (2023), [MiniGrid & MiniWorld: Modular & Customizable Reinforcement Learning Environments for Goal-Oriented Tasks](https://proceedings.neurips.cc/paper_files/paper/2023/hash/e8916198466e8ef218a2185a491b49fa-Abstract.html) and the [MiniGrid source](https://github.com/Farama-Foundation/Minigrid).
-- Yao et al. (2023), [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629).
-
-### Max Planck and Tübingen related work
-
-The research proposal discusses these papers in the context of the CaCTüS research topics. [Proposal and literature review](RESEARCH_PROPOSAL.md#e-related-literature-and-verified-researcher-connections)
-
-- Sancaktar et al. (ICML 2025) use vision-language model feedback to guide exploration in model-based reinforcement learning. [SENSEI: Semantic Exploration Guided by Foundation Models to Learn Versatile World Models](https://proceedings.mlr.press/v267/sancaktar25a.html).
-- Wang, Kaufmann, and Dayan (PLOS Computational Biology, 2026) model human response inhibition as a partially observable decision process. [Decomposing response inhibition: A POMDP model](https://journals.plos.org/ploscompbiol/article?id=10.1371%2Fjournal.pcbi.1014068).
-- Geiping et al. (NeurIPS 2025) scale test-time computation by repeating a block within a language model. [Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach](https://proceedings.neurips.cc/paper_files/paper/2025/hash/3b01972cf31e6fa0fe29e4b8b5c2a0a1-Abstract-Conference.html).
-
-### Citing EmbodiedMind
-
-When citing EmbodiedMind, cite the [repository](https://github.com/adithya-a-labs/embodiedmind) at the Git commit you used. For experimental results, include the registered protocol and run ID.
+Cite [EmbodiedMind](https://github.com/adithya-a-labs/embodiedmind) at the Git commit you used. When citing a result, include its run ID and registered protocol.
